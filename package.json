@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "watch-convert": "node scripts/watch-convert.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.0",
+    "gifenc": "^1.0.3",
+    "gifuct-js": "^2.1.2",
+    "jszip": "^3.10.1",
+    "upng-js": "^2.1.0"
+  }
+}

@@ -1,0 +1,53 @@
+#!/bin/zsh
+
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+
+BUNDLE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+RESOURCES_DIR="$BUNDLE_DIR/Resources"
+CONVERTER="$RESOURCES_DIR/convert-png-frames-to-gif.sh"
+
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  osascript -e 'display dialog "ffmpeg nao encontrado. Instale com: brew install ffmpeg" buttons {"OK"} default button "OK"'
+  exit 1
+fi
+
+if [ ! -x "$CONVERTER" ]; then
+  osascript -e 'display dialog "Conversor interno nao encontrado dentro do app." buttons {"OK"} default button "OK"'
+  exit 1
+fi
+
+INPUT_DIR="$(osascript <<'APPLESCRIPT'
+set chosenFolder to choose folder with prompt "Escolha a pasta com os PNGs em ordem"
+POSIX path of chosenFolder
+APPLESCRIPT
+)"
+
+if [ -z "${INPUT_DIR:-}" ]; then
+  exit 0
+fi
+
+FOLDER_NAME="$(basename "$INPUT_DIR")"
+DEFAULT_NAME="${FOLDER_NAME}.gif"
+
+OUTPUT_GIF="$(osascript <<APPLESCRIPT
+set outputFile to choose file name with prompt "Escolha onde salvar o GIF" default name "$DEFAULT_NAME"
+POSIX path of outputFile
+APPLESCRIPT
+)"
+
+if [ -z "${OUTPUT_GIF:-}" ]; then
+  exit 0
+fi
+
+if [[ "${OUTPUT_GIF:l}" != *.gif ]]; then
+  OUTPUT_GIF="${OUTPUT_GIF}.gif"
+fi
+
+if "$CONVERTER" "$INPUT_DIR" "$OUTPUT_GIF"; then
+  osascript -e 'display dialog "GIF criado com sucesso." buttons {"OK"} default button "OK"'
+else
+  osascript -e 'display dialog "Falha ao criar GIF." buttons {"OK"} default button "OK"'
+  exit 1
+fi

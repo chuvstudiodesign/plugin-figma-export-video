@@ -1,0 +1,8 @@
+{
+  "name": "Frame to MP4 Exporter",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page"
+}
